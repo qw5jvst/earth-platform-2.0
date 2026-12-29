@@ -7,7 +7,7 @@ import javax.annotation.Nullable;
  * The one climate formula of an Earth world: air temperature from latitude, elevation, CHELSA
  * climate and calendar fraction.
  *
- * <pre>T = mean + amplitude * seasonalWave(latitude, yearFraction, SUMMER)</pre>
+ * <pre>T = mean + amplitude * hemisphere(latitude) * sin(2π(yearFraction - SUMMER / 12))</pre>
  *
  * <p>A CHELSA {@code meanTemperature} is already carried to the height asked for, so elevation
  * lowers the temperature here only where there is no climate data.
@@ -18,6 +18,8 @@ import javax.annotation.Nullable;
 public final class ClimateModel {
     /** Month (0 = January 1) where the northern thermal wave rises through zero: peak mid-July. */
     public static final double SUMMER = 3.5;
+    /** Degrees either side of the equator over which the seasons turn from one hemisphere's to the other's. */
+    public static final double EQUATOR_BLEND = 10.0;
 
     private ClimateModel() {}
 
@@ -59,7 +61,13 @@ public final class ClimateModel {
     ) {
         Yearly yearly = yearly(latitude, elevationMetres, climate);
         double year = ((yearFraction % 1.0) + 1.0) % 1.0;
-        return yearly.meanC() + yearly.amplitudeC() * seasonalWave(latitude, year, SUMMER);
+        // seasonalWave(0, ...) is the northern wave; hemisphere() weighs and inverts it without a jump.
+        return yearly.meanC() + yearly.amplitudeC() * hemisphere(latitude) * seasonalWave(0.0, year, SUMMER);
+    }
+
+    /** 1 north of the blend band, -1 south of it, linear through 0 at the equator. */
+    public static double hemisphere(double latitude) {
+        return clamp(latitude / EQUATOR_BLEND, -1.0, 1.0);
     }
 
     /** Yearly sine in [-1, 1], inverted south of the equator, rising through zero at {@code risingMonth}. */
