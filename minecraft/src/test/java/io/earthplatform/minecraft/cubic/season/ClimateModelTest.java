@@ -31,6 +31,15 @@ class ClimateModelTest {
     }
 
     @Test
+    void seasonsCrossTheEquatorWithoutAJump() {
+        for (int day = 0; day < 365; day++) {
+            double year = day / 365.0;
+            assertEquals(ClimateModel.celsius(1.0e-6, 0, null, year),
+                    ClimateModel.celsius(-1.0e-6, 0, null, year), 1.0e-5);
+        }
+    }
+
+    @Test
     void mountainsAreColderByTheLapseRate() {
         assertEquals(1.0, ClimateModel.celsius(50, 3000, null, MID_JULY), EPS);
         assertEquals(-23.0, ClimateModel.celsius(50, 3000, null, MID_JANUARY), EPS);

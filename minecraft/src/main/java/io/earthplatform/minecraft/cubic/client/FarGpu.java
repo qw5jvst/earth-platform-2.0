@@ -602,6 +602,7 @@ final class FarGpu {
         if (program.uCameraBlock >= 0) GL20C.glUniform3i(program.uCameraBlock, bx, by, bz);
         if (program.uCameraFraction >= 0) GL20C.glUniform3f(program.uCameraFraction,
                 CameraSpace.fraction(camera.x, bx), CameraSpace.fraction(camera.y, by), CameraSpace.fraction(camera.z, bz));
+        if (packMode) FarSnow.upload(program::location, camera);
         if (program.uGrow >= 0) GL20C.glUniform1f(program.uGrow, grow(projection));
         if (EarthView.ENABLED && program.uCurvature >= 0) GL20C.glUniform1f(program.uCurvature, curvature);
         if (FarAtmosphere.ENABLED && program.uAtmosphere >= 0) GL20C.glUniform1f(program.uAtmosphere, atmosphere);

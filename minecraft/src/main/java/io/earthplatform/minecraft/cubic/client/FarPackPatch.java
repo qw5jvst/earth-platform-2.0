@@ -32,7 +32,12 @@ public final class FarPackPatch {
             if (patch == null || patch.isBlank()) return;
             String settings = sources.apply(directory.resolve("voxy.json"));
             String jitter = FarShaders.taaOffset(settings);
-            PATCHES.put(programs, new FarShaders.PackPatch(patch, jitter, FarShaders.voxyUniforms(settings),
+            String code = FarSnowShader.ENABLED ? FarSnowShader.apply(patch) : patch;
+            if (FarSnowShader.ENABLED) {
+                EarthPlatformMod.LOGGER.info("Far terrain snow prototype: {}", code.equals(patch)
+                        ? "not Photon's code, left as it is" : "added to Photon's code");
+            }
+            PATCHES.put(programs, new FarShaders.PackPatch(code, jitter, FarShaders.voxyUniforms(settings),
                     FarShaders.voxySamplers(settings), FarShaders.voxyDrawBuffers(settings)));
             EarthPlatformMod.LOGGER.info("Shader pack folder {} has Voxy fragment code ({} characters) for far terrain{}",
                     directory.getPathString(), patch.length(), jitter == null ? "" : ", with its TAA jitter");
